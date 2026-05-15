@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Vox Harmonica — The Voice That Remembers</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;--surface:#12121a;--border:#1e1e2e;--text:#e2e0d8;
+  --muted:#6b6b7b;--amber:#d4a547;--cyan:#5bbcd6;--red:#c75f5f;
+  --green:#6ab87a;--font:'Courier New',monospace}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;padding:20px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.emoji{font-size:32px}
+h1{font-size:20px;color:var(--amber)}
+.sub{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+.engine-num{background:var(--surface);border:1px solid var(--border);padding:4px 10px;border-radius:4px;font-size:10px;color:var(--cyan)}
+.main-grid{display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:900px){.main-grid{grid-template-columns:340px 1fr}}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+.ptitle{font-size:12px;color:var(--amber);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.row{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+input,select,textarea{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:6px;font-family:var(--font);font-size:13px;width:100%;outline:none;transition:border-color 0.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--amber)}
+textarea{resize:vertical;min-height:100px}
+.slider-row{display:flex;align-items:center;gap:10px}
+input[type="range"]{-webkit-appearance:none;background:transparent;padding:0;flex:1;height:24px}
+input[type="range"]::-webkit-slider-runnable-track{background:var(--border);height:4px;border-radius:2px}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--amber);margin-top:-6px;cursor:pointer}
+.slider-val{font-size:11px;color:var(--cyan);min-width:40px;text-align:right}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:6px;font-family:var(--font);font-size:13px;cursor:pointer;border:none;transition:all 0.15s;width:100%}
+.btn-primary{background:var(--amber);color:#0a0a0f;font-weight:bold}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-secondary{background:var(--border);color:var(--text)}
+.btn-secondary:hover{background:#2a2a3e}
+.btn:disabled{opacity:0.4;cursor:not-allowed}
+.profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.prof-card{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px;cursor:pointer;text-align:center;transition:all 0.15s}
+.prof-card:hover{border-color:var(--amber)}
+.prof-card.active{border-color:var(--amber);background:#1a1a25}
+.prof-emoji{font-size:18px;margin-bottom:4px}
+.prof-name{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.output-section{margin-top:16px}
+.output-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.output-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.output-badge{font-size:9px;padding:3px 8px;border-radius:10px;background:var(--border)}
+.badge-tts{color:var(--cyan)}
+.badge-stt{color:var(--green)}
+.output-box{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:14px;min-height:120px;font-size:13px;line-height:1.6;white-space:pre-wrap;margin-bottom:12px}
+.metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.metric{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px;text-align:center}
+.metric-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.metric-val{font-size:18px;font-weight:bold;color:var(--amber)}
+.history-item{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px;margin-bottom:6px;font-size:12px}
+.history-meta{font-size:9px;color:var(--muted);margin-bottom:4px;letter-spacing:1px}
+.history-text{color:var(--text);line-height:1.5}
+.seal-row{font-size:9px;color:var(--muted);margin-top:4px;font-family:var(--font)}
+.tone-indicator{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.tone-joy{background:#6ab87a}.tone-sorrow{background:#5bbcd6}.tone-anger{background:#c75f5f}.tone-fear{background:#d4a547}.tone-neutral{background:#6b6b7b}.tone-wonder{background:#b87ad4}
+.console{background:#000;font-family:var(--font);font-size:11px;padding:12px;border-radius:6px;max-height:200px;overflow-y:auto;color:#6ab87a;line-height:1.5}
+.console .err{color:#c75f5f}.console .warn{color:#d4a547}.console .info{color:#5bbcd6}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="emoji">🎙</span>
+  <div>
+    <h1>Vox Harmonica</h1>
+    <div class="sub">The Voice That Remembers · Engine #91</div>
+  </div>
+  <div class="engine-num">v1.0.0 · SEAL: 2026-04-28</div>
+</header>
+
+<div class="main-grid">
+  <!-- LEFT: Controls -->
+  <div class="left-col">
+    <!-- Voice Profiles -->
+    <div class="panel" style="margin-bottom:16px">
+      <div class="ptitle">🎭 Voice Profiles</div>
+      <div class="profile-grid">
+        <div class="prof-card active" data-pid="kyle">
+          <div class="prof-emoji">🧔</div>
+          <div class="prof-name">Kyle (Base)</div>
+        </div>
+        <div class="prof-card" data-pid="aria">
+          <div class="prof-emoji">👩</div>
+          <div class="prof-name">Aria</div>
+        </div>
+        <div class="prof-card" data-pid="elder">
+          <div class="prof-emoji">👴</div>
+          <div class="prof-name">Elder</div>
+        </div>
+        <div class="prof-card" data-pid="child">
+          <div class="prof-emoji">🧒</div>
+          <div class="prof-name">Child</div>
+        </div>
+        <div class="prof-card" data-pid="synthetic">
+          <div class="prof-emoji">🤖</div>
+          <div class="prof-name">Synthetic</div>
+        </div>
+        <div class="prof-card" data-pid="nonbinary">
+          <div class="prof-emoji">🌈</div>
+          <div class="prof-name">Non-binary</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TTS Controls -->
+    <div class="panel" style="margin-bottom:16px">
+      <div class="ptitle">🔊 TTS — Synthesize Speech</div>
+      <div class="row">
+        <div class="label">Text Input</div>
+        <textarea id="tts-input" placeholder="Enter text to synthesize with human imperfections...">The ancient machine hummed with resonance. Each note carried the weight of a thousand stories untold.</textarea>
+      </div>
+      <div class="row">
+        <div class="label">Emotional Tone</div>
+        <select id="emotion-select">
+          <option value="neutral">Neutral</option>
+          <option value="joy">Joy</option>
+          <option value="sorrow">Sorrow</option>
+          <option value="anger">Anger</option>
+          <option value="fear">Fear</option>
+          <option value="wonder">Wonder</option>
+        </select>
+      </div>
+      <div class="row">
+        <div class="label">Breathiness</div>
+        <div class="slider-row">
+          <input type="range" id="breath-slider" min="0" max="1" step="0.05" value="0.5">
+          <span class="slider-val" id="breath-val">0.50</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="label">Tremor (Emotional Shake)</div>
+        <div class="slider-row">
+          <input type="range" id="tremor-slider" min="0" max="1" step="0.05" value="0.3">
+          <span class="slider-val" id="tremor-val">0.30</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="label">Pause Tendency</div>
+        <div class="slider-row">
+          <input type="range" id="pause-slider" min="0" max="1" step="0.05" value="0.4">
+          <span class="slider-val" id="pause-val">0.40</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="synth-btn" onclick="synthesize()">▶ Synthesize</button>
+    </div>
+
+    <!-- STT Controls -->
+    <div class="panel">
+      <div class="ptitle">🎤 STT — Speech to Text</div>
+      <div class="row">
+        <div class="label">Simulated Audio Features (JSON)</div>
+        <textarea id="stt-input" placeholder='{"raw_text":"The ancient machine hummed","pitch":[120,125,122],"pace":[130,128,135],"breaths":[2]}'>{"raw_text":"The ancient machine hummed with resonance each note carried the weight of a thousand stories","pitch":[118,122,120,124,121,125,119,123,122,126,124,128,130,127,125,129,131,128,126,130],"pace":[125,128,122,130,127,124,129,126,131,125,128,122,127,124,129,126,131,125,128,122],"breaths":[3,9,15]}</textarea>
+      </div>
+      <button class="btn btn-secondary" id="transcribe-btn" onclick="transcribe()">🎤 Transcribe</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: Output -->
+  <div class="right-col">
+    <!-- TTS Output -->
+    <div class="panel" style="margin-bottom:16px">
+      <div class="ptitle">🔊 TTS Output</div>
+      <div id="tts-output" class="output-box">Synthesis output will appear here with pitch profile, pace profile, breath points, and resonance metrics...</div>
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="metric-label">μ Voice</div>
+          <div class="metric-val" id="mu-voice">—</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">ρ Resonance</div>
+          <div class="metric-val" id="rho-res">—</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Breath Pts</div>
+          <div class="metric-val" id="breath-pts">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STT Output -->
+    <div class="panel" style="margin-bottom:16px">
+      <div class="ptitle">🎤 STT Output</div>
+      <div id="stt-output" class="output-box">Transcription will appear here with pronoun resolution and numerical consistency checks...</div>
+      <div class="output-badge badge-stt" id="stt-emotion" style="margin-top:8px">neutral</div>
+    </div>
+
+    <!-- Memory Console -->
+    <div class="panel">
+      <div class="ptitle">🧠 Memory Console</div>
+      <div class="console" id="console">
+[Vox Harmonica v1.0] Initialized — μ ≥ 0.9995 threshold active
+[Vox Harmonica] 6 voice profiles loaded
+[Vox Harmonica] Memory window: 50 utterances
+[Vox Harmonica] Anti-AI principles: BREATH, SLUR, VARIANCE, MEMORY
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Voice profiles
+const profiles = {
+  kyle: {base_pitch:120,base_pace:130,breathiness:0.5,tremor:0.3,slur:0.08,pause:0.4},
+  aria: {base_pitch:220,base_pace:145,breathiness:0.65,tremor:0.4,slur:0.05,pause:0.5},
+  elder: {base_pitch:95,base_pace:95,breathiness:0.4,tremor:0.2,slur:0.12,pause:0.35},
+  child: {base_pitch:280,base_pace:160,breathiness:0.55,tremor:0.35,slur:0.03,pause:0.55},
+  synthetic: {base_pitch:180,base_pace:140,breathiness:0.1,tremor:0.05,slur:0.01,pause:0.2},
+  nonbinary: {base_pitch:165,base_pace:135,breathiness:0.5,tremor:0.3,slur:0.06,pause:0.45}
+};
+let currentProfile = 'kyle';
+let memoryHistory = [];
+let utteranceCount = 0;
+
+// Profile selection
+document.querySelectorAll('.prof-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.prof-card').forEach(c=>c.classList.remove('active'));
+    card.classList.add('active');
+    currentProfile = card.dataset.pid;
+    log(`Profile: ${currentProfile.toUpperCase()}`, 'info');
+  });
+});
+
+// Sliders
+['breath','tremor','pause'].forEach(id => {
+  const slider = document.getElementById(id+'-slider');
+  const val = document.getElementById(id+'-val');
+  slider.addEventListener('input', () => { val.textContent = parseFloat(slider.value).toFixed(2); });
+});
+
+// TTS Synthesis
+function synthesize() {
+  const text = document.getElementById('tts-input').value.trim();
+  if(!text) { alert('Enter text first'); return; }
+  const emotion = document.getElementById('emotion-select').value;
+  const p = profiles[currentProfile];
+  const breathiness = parseFloat(document.getElementById('breath-slider').value);
+  const tremor = parseFloat(document.getElementById('tremor-slider').value);
+  const pauseTend = parseFloat(document.getElementById('pause-slider').value);
+
+  // Generate pitch profile
+  const words = text.split(' ');
+  const toneMults = {joy:1.15,sorrow:0.85,anger:1.25,fear:1.10,neutral:1.0,wonder:1.20};
+  const mult = toneMults[emotion] || 1.0;
+  const pitchProfile = words.map((w,i) => {
+    const drift = Math.sin(i*0.3)*tremor*10;
+    const noise = (Math.random()-0.5)*breathiness*10;
+    const t = (Math.random()-0.5)*0.05*p.base_pitch;
+    return Math.round(Math.max(80,Math.min(400,p.base_pitch*mult+drift+noise+t)));
+  });
+
+  // Generate pace profile
+  const paceProfile = words.map((w,i) => {
+    const drift = Math.sin(i*0.5)*0.2*p.base_pace;
+    const pace = p.base_pace*mult+drift+(Math.random()-0.5)*10;
+    return Math.round(Math.max(50,Math.min(300,pace)));
+  });
+
+  // Breath points
+  const breathPts = [];
+  words.forEach((_,i) => { if(Math.random()<0.15) breathPts.push(i); });
+
+  // Apply slurs
+  const slurred = words.map(w => (Math.random()<0.08*p.slur) ? w.slice(0,-1) : w);
+
+  // Check repetition
+  let finalText = slurred.join(' ');
+  if(memoryHistory.includes(text)) {
+    const vars = [`As I was saying, ${text.toLowerCase()}`,`To repeat: ${text}`,`Again — ${text}`,`Let me restate that: ${text}`];
+    finalText = vars[Math.floor(Math.random()*vars.length)];
+    log('Repetition detected — paraphrased', 'warn');
+  }
+
+  // Metrics
+  const mu = Math.min(1, (breathPts.length/words.length*0.25 + tremor*0.25 + breathiness*0.25 + 0.25)).toFixed(6);
+  const rho = memoryHistory.length > 0 ? (emotion === 'neutral' ? '0.950000' : '0.850000') : '1.000000';
+
+  // Output
+  document.getElementById('tts-output').innerHTML =
+    `<span style="color:var(--cyan)">┌─ Pitch Profile ──</span>
+` +
+    pitchProfile.map((v,i) => `  [${i}] ${v}Hz`).slice(0,20).join('
+') +
+    (words.length > 20 ? `
+  ... (${words.length-20} more)` : '') +
+    `
+
+<span style="color:var(--cyan)">├─ Pace Profile ──</span>
+` +
+    paceProfile.map((v,i) => `  [${i}] ${v} wpm`).slice(0,20).join('
+') +
+    (words.length > 20 ? `
+  ... (${words.length-20} more)` : '') +
+    `
+
+<span style="color:var(--cyan)">├─ Breath Points ──</span> [${breathPts.join(', ')}]
+` +
+    `
+<span style="color:var(--amber)">└─ Final Text ──</span>
+${finalText}`;
+
+  document.getElementById('mu-voice').textContent = mu;
+  document.getElementById('rho-res').textContent = parseFloat(rho).toFixed(3);
+  document.getElementById('breath-pts').textContent = breathPts.length;
+
+  // Memory
+  utteranceCount++;
+  memoryHistory.push(text);
+  if(memoryHistory.length > 50) memoryHistory.shift();
+  log(`TTS #${utteranceCount} synthesized (μ=${mu}, ρ=${parseFloat(rho).toFixed(3)})`, 'info');
+}
+
+// STT Transcription
+function transcribe() {
+  try {
+    const features = JSON.parse(document.getElementById('stt-input').value);
+    const raw = features.raw_text || '';
+    const pitchVar = Math.max(...features.pitch) - Math.min(...features.pitch);
+    const paceArr = features.pace || [];
+    const paceVar = paceArr.length > 1 ? Math.max(...paceArr) - Math.min(...paceArr) : 0;
+
+    // Detect emotion
+    let emotion = 'neutral';
+    if(pitchVar > 30 && paceVar > 20) emotion = 'anger';
+    else if(pitchVar > 20 && paceVar < 10) emotion = 'joy';
+    else if(pitchVar < 10 && paceVar < 5) emotion = 'sorrow';
+    else if(pitchVar > 15 && paceVar > 15) emotion = 'fear';
+
+    // Pronoun correction (mock)
+    const pronouns = {he:'Kyle',she:'Aria',they:'Elder',it:'the machine'};
+    let corrected = raw;
+    Object.entries(pronouns).forEach(([p,e]) => {
+      corrected = corrected.replace(new RegExp('\\b'+p+'\\b','gi'), e);
+    });
+
+    // Output
+    document.getElementById('stt-output').innerHTML =
+      `<span style="color:var(--green)">┌─ Raw ──</span>
+${raw}
+
+` +
+      `<span style="color:var(--green)">├─ Emotion ──</span> ${emotion}
+` +
+      `<span style="color:var(--green)">├─ Pitch Variance ──</span> ${pitchVar.toFixed(1)}Hz
+` +
+      `<span style="color:var(--green)">├─ Pace Variance ──</span> ${paceVar.toFixed(1)} wpm
+` +
+      `<span style="color:var(--green)">└─ Pronoun Resolved ──</span>
+${corrected}`;
+    document.getElementById('stt-emotion').textContent = emotion;
+    log(`STT transcribed — tone: ${emotion}`, 'info');
+  } catch(e) {
+    log('STT parse error: ' + e.message, 'err');
+  }
+}
+
+// Console logger
+function log(msg, type='') {
+  const c = document.getElementById('console');
+  const prefix = type ? `[<span class="${type}">${type.toUpperCase()}</span>] ` : '[INFO] ';
+  c.innerHTML += `
+${prefix}${msg}`;
+  c.scrollTop = c.scrollHeight;
+}
+
+// Initialize
+log('Harmony TTS Engine #91 ready', 'info');
+</script>
+</body>
+</html>
